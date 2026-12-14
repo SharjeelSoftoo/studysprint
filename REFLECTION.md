@@ -1,16 +1,16 @@
 # StudySprint — Engineering Reflection
 
-1. **How did starting with `PRD.md` and `tickets/` improve your development workflow?**  
-   Writing `PRD.md` first forced clear decisions on the data model (`decks` and `cards`), the exact Leitner box transition rules (`updateCardBox`), and non-functional constraints (no committed secrets, minimum 6 tests). Breaking the PRD into `tickets/` (`TICKET-001` through `TICKET-007`) kept each implementation step small, testable, and aligned with atomic Git commits.
+1. **Which `/grill-me` recommendation did you disagree with, and why?**  
+   I chose to use a React + Vite + TypeScript monorepo (`@studysprint/core` + `@studysprint/web`) with a `LocalStorageRepository` fallback instead of a single Next.js app that blocks without live credentials. Keeping the Leitner domain logic in a pure TypeScript package made it easier to unit-test independently and run the app both locally and on Vercel with Supabase.
 
-2. **Why did you structure StudySprint as a monorepo?**  
-   Separating `@studysprint/core` from `@studysprint/web` and `supabase/` isolates pure business logic (Leitner box transitions, box distribution, study ordering) from React UI and persistence details. This makes the core logic independently testable and reusable across future clients (e.g., CLI or mobile).
+2. **What did you cut from scope, and why?**  
+   I cut user authentication (OAuth/login), AI card generation, and due-date scheduling intervals from the MVP so the 2-hour build stayed focused on core Deck CRUD, Flashcard CRUD, Study Mode, and verified Leitner box (1–5) transitions.
 
-3. **How does the Leitner System logic work and how did you verify it?**  
-   `updateCardBox(currentBox, isCorrect)` resets any missed card back to Box 1 and advances correctly recalled cards by 1 box up to Box 5 (`Math.min(currentBox + 1, 5)`). This is verified both by unit tests in `packages/core/src/leitner.test.ts` and end-to-end UI tests in `apps/web/src/test/App.test.tsx`.
+3. **Name one bug or mistake that a test or git diff caught (or would have caught).**  
+   Running `npm run lint` (`tsc --noEmit`) caught missing `vite/client` type definitions (`ImportMeta.env`) in `apps/web/src/lib/supabase.ts`, which I fixed by adding `apps/web/src/vite-env.d.ts`. Additionally, our component test caught an ambiguous "Add Card" button selector when the modal was open, leading to stricter `within(dialog)` scoping.
 
-4. **How did you handle database persistence and security for Supabase + Vercel?**  
-   The PostgreSQL schema lives in `supabase/migrations/001_initial_schema.sql` with cascading deletes and box range constraints (`1..5`). The frontend reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from environment variables (with a `LocalStorageRepository` fallback when unconfigured), and `.gitignore` ensures `.env*` files are never committed.
+4. **What's the difference between your `CLAUDE.md` rules and a skill like `tdd`?**  
+   Project rules (like `CLAUDE.md`) define persistent project-specific constraints—tech stack, commands, and workflow rules for this repository—whereas a skill like `tdd` is a reusable, step-by-step engineering recipe (write failing test first, implement minimal code, refactor) that applies across any project.
 
-5. **What would you add next if you had another sprint?**  
-   I would add Supabase Auth with per-user Row Level Security (`auth.uid()`), scheduled review due dates per Leitner box (1, 2, 4, 7, 14 days), and keyboard shortcuts (`Space` to reveal, `1`/`2` to grade) in Study Mode.
+5. **Why must `.env.local` never be committed, and where do the keys live in production?**  
+   `.env.local` contains sensitive credentials (such as Supabase URLs and API keys) that would be exposed publicly if pushed to GitHub. In production, those keys live securely in **Vercel Project Settings -> Environment Variables** and are injected at build/runtime without ever entering Git history.
