@@ -1,101 +1,121 @@
-# StudySprint — Product Requirements Document (PRD)
+# StudySprint — Product Requirements Document
 
-**Version:** 1.0  
-**Status:** Approved  
-**Author:** Full Stack Engineering  
-**Architecture:** Monorepo (npm workspaces)
+**Version:** 2.0 · **Status:** Approved · **Owner:** Mohsin Abbas
+**Produced with:** `/grill-me` (scope interview) → `/to-spec` (this document) → `/to-tickets` (`tickets/`)
 
 ---
 
-## 1. Executive Summary
+## 1. Problem statement
 
-**StudySprint** is a spaced-repetition flashcard web application built on the **Leitner System**. It enables learners to organize study material into decks, manage question-and-answer flashcards, and run focused study sessions that automatically promote or demote cards across five Leitner boxes based on recall accuracy.
+Students re-read their notes over and over, but re-reading feels productive without building recall. Flashcards help, yet most people study every card equally often, wasting time on cards they already know and not enough on the ones they keep missing.
 
-## 2. Goals & Non-Goals
+StudySprint is a small, free flashcard app that uses the **Leitner system**: cards you answer correctly move to higher boxes, cards you miss go back to box 1. Studying the lowest boxes first keeps attention on what you don't know yet. No AI, no accounts, no paid services.
 
-### Goals
-- Provide fast, intuitive **Deck Management** (create, view, delete decks).
-- Provide complete **Flashcard Management** (create, view, edit, delete cards within a deck).
-- Implement **Study Mode** with answer reveal, self-grading (Correct / Incorrect), and real-time **Leitner Box (1–5)** progression.
-- Persist decks, cards, and box progress in **Supabase (PostgreSQL)** with a seamless local-storage fallback for offline/unconfigured environments.
-- Structure the codebase as a clean **monorepo** separating shared domain logic (`packages/core`) from the web client (`apps/web`) and database migrations (`supabase/`).
-- Achieve high confidence through automated unit and component tests (**Vitest + React Testing Library**).
+## 2. Users
 
-### Non-Goals
-- Multi-user authentication / OAuth (single-workspace public or anon-key access for MVP).
-- Paid subscriptions, third-party AI card generation, or rich media uploads.
+A single learner (student or self-learner) studying on a laptop or phone browser. There is no login; everyone who opens the app shares one workspace in this MVP.
 
-## 3. Target Users
-Students, software engineers, and lifelong learners who want a distraction-free, spaced-repetition flashcard tool.
+## 3. User stories
 
-## 4. Technical Stack & Monorepo Architecture
+| ID | As a learner, I want to… | So that… |
+|----|--------------------------|----------|
+| US-1 | create a deck with a title | I can group cards by subject |
+| US-2 | see all my decks with their card counts | I can pick what to study |
+| US-3 | add a card with a question (front) and an answer (back) | I can capture what I need to remember |
+| US-4 | be told clearly when a card is empty or too long | I don't save broken cards |
+| US-5 | study a deck one card at a time and reveal the answer when ready | I test my recall before seeing the answer |
+| US-6 | mark each answer right or wrong | the app moves the card to the right box |
+| US-7 | see the cards I know least first | my time goes where it's needed |
+| US-8 | see how many cards are in each box | I can see my progress |
 
-| Layer | Technology |
-| :--- | :--- |
-| Monorepo | npm workspaces (`apps/*`, `packages/*`) |
-| Frontend | React 18 + Vite + TypeScript |
-| Styling | Tailwind CSS |
-| Shared Domain | `@studysprint/core` (TypeScript types + Leitner logic) |
-| Backend / DB | Supabase (PostgreSQL) |
-| Testing | Vitest + React Testing Library |
-| Deployment | Vercel |
+## 4. Acceptance criteria (all testable)
 
-## 5. Functional Requirements
+### Decks
+- **AC-1** Given a title of 1–80 non-whitespace characters, pressing **Create deck** saves the deck and it appears in the list.
+- **AC-2** Given an empty or whitespace-only title, an error "Deck title is required." (or the UI's equivalent) is shown and nothing is saved.
+- **AC-3** Given a title over 80 characters, the deck is rejected.
+- **AC-4** Each deck in the list shows its total card count.
 
-### 5.1 Deck Management
-- **FR-1.1 Create Deck:** Users can create a deck with a required title (trimmed, non-empty) and optional description.
-- **FR-1.2 View All Decks:** Users see a grid/list of all decks displaying title, description, total card count, and mastered count (Box 5).
-- **FR-1.3 Delete Deck:** Users can delete a deck (cascading deletion of its flashcards) with confirmation.
+### Cards
+- **AC-5** Given a front of 1–200 chars and a back of 1–500 chars (after trimming), the card is saved in **box 1**.
+- **AC-6** Given an empty front, the error "Question (front) is required." is shown and nothing is saved.
+- **AC-7** Given an empty back, the error "Answer (back) is required." is shown and nothing is saved.
+- **AC-8** Given a front over 200 chars or a back over 500 chars, the card is rejected with a length error.
+- **AC-9** The same limits are enforced by Postgres CHECK constraints, so bad data cannot be written even by bypassing the UI.
 
-### 5.2 Flashcard Management
-- **FR-2.1 View Cards in Deck:** Selecting a deck opens the deck detail view listing all cards, their question, answer, and current Leitner box badge (Box 1–5).
-- **FR-2.2 Add Card:** Users can add a new flashcard with a required question and answer. New cards always start in **Box 1**.
-- **FR-2.3 Edit Card:** Users can edit an existing card's question and answer without resetting its Leitner box.
-- **FR-2.4 Delete Card:** Users can delete an individual flashcard from a deck.
+### Study
+- **AC-10** Pressing **Study** on a deck with ≥ 1 card shows the first card's question only.
+- **AC-11** Cards are ordered by box ascending; cards in the same box keep their creation order.
+- **AC-12** The answer and the **Correct / Incorrect** buttons appear only after **Reveal answer**.
+- **AC-13** Grading applies the Leitner rules in §6 and saves the new box immediately.
+- **AC-14** After the last card, a summary shows the percentage answered correctly.
+- **AC-15** Returning to the deck shows the updated count for each box 1–5.
 
-### 5.3 Study Mode & Leitner System
-- **FR-3.1 Start Study Session:** Users can launch Study Mode for any deck with at least 1 card (optionally filtering or ordering by lowest Leitner box first so weaker cards are reviewed first).
-- **FR-3.2 Reveal Answer:** Cards initially show only the question and current box badge. Clicking **Reveal Answer** displays the answer and grading controls.
-- **FR-3.3 Self-Grade (Correct / Incorrect):**
-  - Marking **Correct** advances the card's box: `min(currentBox + 1, 5)`.
-  - Marking **Incorrect** resets the card's box to `1`.
-- **FR-3.4 Track Leitner Box Progress:** Users see live progress across Boxes 1–5 (both at the deck level and during/after a study session).
+## 5. Out of scope (cut after `/grill-me`)
 
-## 6. Leitner System Business Logic
+| Cut | Why |
+|-----|-----|
+| Login / user accounts | Biggest time cost; not needed to prove the Leitner loop. RLS is on so auth can be added later. |
+| Editing or deleting decks | Not core to studying. *(Deck delete was later added as a brief stretch goal — ticket 005.)* |
+| Images or rich media on cards | Storage, upload validation and layout work for little learning value in an MVP. |
+| Statistics / history / streaks | Per-box counts (ticket 004) are enough feedback for v1. |
+| Scheduled review intervals (due dates) | The pure box rule is testable and fits the 2-hour budget. Intervals are shown as labels only. |
+| AI card generation, paid services | Explicitly excluded by the brief. |
 
-| Current Box | Correct Answer | Wrong Answer |
-| :---: | :---: | :---: |
-| Box 1 | Box 2 | Box 1 |
-| Box 2 | Box 3 | Box 1 |
-| Box 3 | Box 4 | Box 1 |
-| Box 4 | Box 5 | Box 1 |
-| Box 5 | Box 5 | Box 1 |
+## 6. Leitner rules (exact)
+
+Boxes are integers **1 to 5**. New cards start in **box 1**.
+
+| Current box | Correct → | Wrong → |
+|:-:|:-:|:-:|
+| 1 | 2 | 1 |
+| 2 | 3 | 1 |
+| 3 | 4 | 1 |
+| 4 | 5 | 1 |
+| 5 | **5** (capped) | 1 |
 
 ```ts
-export function updateCardBox(currentBox: number, isCorrect: boolean): number {
-  if (!isCorrect) return 1;
-  return Math.min(currentBox + 1, 5);
+// packages/core/src/leitner.ts
+export function updateCardBox(currentBox: number, isCorrect: boolean): LeitnerBox {
+  const box = Math.min(Math.max(Math.round(currentBox), 1), 5); // clamp bad input
+  return isCorrect ? (Math.min(box + 1, 5) as LeitnerBox) : 1;
 }
 ```
 
-## 7. Data Model (PostgreSQL / Supabase)
+**Study order:** sort by `box` ascending, stable (ties keep creation order). The input array is not mutated.
+
+## 7. Data model (Supabase / Postgres)
 
 ### `decks`
-- `id`: `uuid` (PK, default `gen_random_uuid()`)
-- `title`: `text` (not null)
-- `description`: `text` (default `''`)
-- `created_at`: `timestamptz` (default `now()`)
+| Column | Type | Constraints |
+|--------|------|-------------|
+| `id` | `uuid` | PK, default `gen_random_uuid()` |
+| `title` | `text` | not null, trimmed length 1–80 |
+| `description` | `text` | not null, default `''`, length ≤ 200 |
+| `created_at` | `timestamptz` | default `now()` |
 
 ### `cards`
-- `id`: `uuid` (PK, default `gen_random_uuid()`)
-- `deck_id`: `uuid` (FK -> `decks.id` on delete cascade)
-- `question`: `text` (not null)
-- `answer`: `text` (not null)
-- `box`: `integer` (not null, default `1`, check `box >= 1 and box <= 5`)
-- `last_reviewed_at`: `timestamptz` (nullable)
-- `created_at`: `timestamptz` (default `now()`)
+| Column | Type | Constraints |
+|--------|------|-------------|
+| `id` | `uuid` | PK, default `gen_random_uuid()` |
+| `deck_id` | `uuid` | FK → `decks.id`, `on delete cascade` |
+| `question` | `text` | not null, trimmed length 1–200 |
+| `answer` | `text` | not null, trimmed length 1–500 |
+| `box` | `integer` | not null, default 1, `check (box between 1 and 5)` |
+| `last_reviewed_at` | `timestamptz` | nullable |
+| `created_at` | `timestamptz` | default `now()` |
 
-## 8. Non-Functional Requirements
-- **Security:** Never commit `.env`, API keys, or Supabase secrets. Use `.env.local` locally and Vercel Environment Variables in production.
-- **Quality:** Minimum 6 meaningful passing tests covering Leitner logic, Deck management, Card management, and Study Mode.
-- **Git Hygiene:** Minimum 6 meaningful, atomic commits following the engineering lifecycle.
+Row-level security is **enabled** on both tables. Migrations: `supabase/migrations/001_initial_schema.sql`, `002_length_checks.sql`.
+
+## 8. Technical approach
+
+- npm workspaces monorepo: `packages/core` (pure TypeScript Leitner + validation rules, no UI or DB imports) and `apps/web` (React 18 + Vite + Tailwind).
+- Storage behind a `StudyRepository` interface: Supabase when env vars are set, `localStorage` otherwise, so the app and tests run without credentials.
+- Vitest + React Testing Library; **at least 6 meaningful tests** covering Leitner moves (correct, top box, wrong), study order, and validation (empty front, over-length back).
+- Deployed on Vercel; pushes to `main` redeploy automatically.
+
+## 9. Non-functional requirements
+
+- **Security:** no `.env`/`.env.local` or keys in git. Keys live in `apps/web/.env.local` locally and in Vercel environment variables in production.
+- **Quality:** `npm test` and `npm run lint` pass before every commit.
+- **Process:** one ticket per branch, small conventional commits, `git diff` reviewed before committing.
