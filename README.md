@@ -1,6 +1,6 @@
 # StudySprint
 
-**Live:** _Vercel URL added after deploy (ticket 006)_
+**Live:** https://study-sprint-steel.vercel.app/ · **Repo:** https://github.com/SharjeelSoftoo/studysprint
 
 A spaced-repetition flashcard application built with a **TypeScript monorepo** (npm workspaces), **React + Vite + Tailwind CSS**, **Supabase (PostgreSQL)**, and **Vitest + React Testing Library**.
 
