@@ -62,6 +62,16 @@ A single learner (student or self-learner) studying on a laptop or phone browser
 | Scheduled review intervals (due dates) | The pure box rule is testable and fits the 2-hour budget. Intervals are shown as labels only. |
 | AI card generation, paid services | Explicitly excluded by the brief. |
 
+## 5a. Key decisions from `/grill-me`
+
+| Question | Recommendation | Decision | Why |
+|----------|----------------|----------|-----|
+| Framework | Single Next.js app | **Disagreed:** React + Vite in an npm-workspaces monorepo | Leitner and validation rules live in `packages/core` with no UI or DB code, so they are unit-tested in milliseconds and shared by the UI and storage layer. |
+| Storage when keys are missing | Fail until Supabase is configured | `localStorage` fallback behind a `StudyRepository` interface | Tests and local dev run without credentials; production uses Supabase. |
+| Accounts | Add login | Cut | Biggest time cost; not needed to prove the Leitner loop. |
+| Review scheduling | Due dates per box | Cut, show box labels only | The pure box rule is exact and testable inside 2 hours. |
+| Where validation lives | UI only | Core + Postgres CHECK constraints | One rule set, enforced twice, so bad data cannot be written by bypassing the UI. |
+
 ## 6. Leitner rules (exact)
 
 Boxes are integers **1 to 5**. New cards start in **box 1**.
@@ -113,6 +123,14 @@ Row-level security is **enabled** on both tables. Migrations: `supabase/migratio
 - Storage behind a `StudyRepository` interface: Supabase when env vars are set, `localStorage` otherwise, so the app and tests run without credentials.
 - Vitest + React Testing Library; **at least 6 meaningful tests** covering Leitner moves (correct, top box, wrong), study order, and validation (empty front, over-length back).
 - Deployed on Vercel; pushes to `main` redeploy automatically.
+
+## 8a. Keys and environment variables
+
+| Variable | Where it lives | Notes |
+|----------|----------------|-------|
+| `VITE_SUPABASE_URL` | `apps/web/.env.local` (gitignored) and Vercel → Settings → Environment Variables | Project URL. The brief calls it `SUPABASE_URL`; Vite only exposes variables prefixed `VITE_` to the browser. |
+| `VITE_SUPABASE_ANON_KEY` | Same as above | The public (publishable) key, designed for browser use and limited by row-level security. |
+| Supabase **secret** key | Never in this repo or the browser bundle | This app has no server, so it does not use the secret key. If a server route is added, it goes in Vercel as `SUPABASE_SECRET_KEY` (server-only), never with a `VITE_` prefix. |
 
 ## 9. Non-functional requirements
 
