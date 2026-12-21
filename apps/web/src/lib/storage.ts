@@ -1,5 +1,7 @@
 import {
   updateCardBox,
+  validateCardInput,
+  validateDeckInput,
   type Card,
   type Deck,
   type DeckWithStats,
@@ -78,8 +80,9 @@ export class LocalStorageRepository implements StudyRepository {
   }
 
   async createDeck(input: CreateDeckInput): Promise<Deck> {
+    const check = validateDeckInput(input.title, input.description);
+    if (!check.ok) throw new Error(check.error);
     const title = input.title.trim();
-    if (!title) throw new Error('Deck title is required');
     const deck: Deck = {
       id: generateId(),
       title,
@@ -101,9 +104,10 @@ export class LocalStorageRepository implements StudyRepository {
   }
 
   async createCard(input: CreateCardInput): Promise<Card> {
+    const check = validateCardInput(input.question, input.answer);
+    if (!check.ok) throw new Error(check.error);
     const question = input.question.trim();
     const answer = input.answer.trim();
-    if (!question || !answer) throw new Error('Question and answer are required');
     const card: Card = {
       id: generateId(),
       deckId: input.deckId,
@@ -118,9 +122,10 @@ export class LocalStorageRepository implements StudyRepository {
   }
 
   async updateCard(input: UpdateCardInput): Promise<Card> {
+    const check = validateCardInput(input.question, input.answer);
+    if (!check.ok) throw new Error(check.error);
     const question = input.question.trim();
     const answer = input.answer.trim();
-    if (!question || !answer) throw new Error('Question and answer are required');
     const cards = this.readCards();
     const index = cards.findIndex((c) => c.id === input.id);
     if (index === -1) throw new Error('Card not found');
@@ -210,8 +215,9 @@ export class SupabaseRepository implements StudyRepository {
   }
 
   async createDeck(input: CreateDeckInput): Promise<Deck> {
+    const check = validateDeckInput(input.title, input.description);
+    if (!check.ok) throw new Error(check.error);
     const title = input.title.trim();
-    if (!title) throw new Error('Deck title is required');
     const { data, error } = await supabase!
       .from('decks')
       .insert({ title, description: (input.description ?? '').trim() })
@@ -237,9 +243,10 @@ export class SupabaseRepository implements StudyRepository {
   }
 
   async createCard(input: CreateCardInput): Promise<Card> {
+    const check = validateCardInput(input.question, input.answer);
+    if (!check.ok) throw new Error(check.error);
     const question = input.question.trim();
     const answer = input.answer.trim();
-    if (!question || !answer) throw new Error('Question and answer are required');
     const { data, error } = await supabase!
       .from('cards')
       .insert({ deck_id: input.deckId, question, answer, box: 1 })
@@ -250,9 +257,10 @@ export class SupabaseRepository implements StudyRepository {
   }
 
   async updateCard(input: UpdateCardInput): Promise<Card> {
+    const check = validateCardInput(input.question, input.answer);
+    if (!check.ok) throw new Error(check.error);
     const question = input.question.trim();
     const answer = input.answer.trim();
-    if (!question || !answer) throw new Error('Question and answer are required');
     const { data, error } = await supabase!
       .from('cards')
       .update({ question, answer })
