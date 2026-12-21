@@ -15,4 +15,4 @@ Import the GitHub repo into Vercel, set the Supabase env vars in Vercel's projec
 - [x] Redeployed after any env var change.
 
 ## Live
-https://study-sprint-steel.vercel.app/
+_Add the Vercel production URL here after the first deploy._

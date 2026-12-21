@@ -1,6 +1,6 @@
 # StudySprint — Product Requirements Document
 
-**Version:** 2.0 · **Status:** Approved · **Owner:** Mohsin Abbas
+**Version:** 2.0 · **Status:** Approved · **Owner:** Sharjeel
 **Produced with:** `/grill-me` (scope interview) → `/to-spec` (this document) → `/to-tickets` (`tickets/`)
 
 ---
