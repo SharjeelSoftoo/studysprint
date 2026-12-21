@@ -22,6 +22,18 @@ A spaced-repetition flashcard application built with a **TypeScript monorepo** (
 └── vercel.json               # Vercel monorepo deployment config
 ```
 
+## Assignment map
+
+| Brief part / rubric | Where to find it |
+|---------------------|------------------|
+| Skills + project rules | [`CLAUDE.md`](CLAUDE.md) |
+| PRD (20) | [`PRD.md`](PRD.md): problem, user stories, 15 testable criteria, out of scope, `/grill-me` decisions, data model, exact Leitner rules |
+| Tickets (10) | [`tickets/`](tickets/README.md): 6 vertical slices with dependencies; deploy (006) depends only on 001 |
+| Tests (20) | 17 tests: [`leitner.test.ts`](packages/core/src/leitner.test.ts), [`validation.test.ts`](packages/core/src/validation.test.ts), [`App.test.tsx`](apps/web/src/test/App.test.tsx); CI in [`.github/workflows/test.yml`](.github/workflows/test.yml) |
+| Git (20) | Conventional commits, feature branches merged into `main`, `.gitignore` covers env files, no keys in history |
+| Deploy (20) | Live on Vercel (link above), data in Supabase ([`supabase/migrations`](supabase/migrations)); keys in Vercel env settings |
+| Reflection (10) | [`REFLECTION.md`](REFLECTION.md) |
+
 ## Local Development
 
 ```bash
