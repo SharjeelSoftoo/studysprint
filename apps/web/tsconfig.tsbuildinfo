@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/CardFormModal.tsx","./src/components/DeckDetail.tsx","./src/components/DeckList.tsx","./src/components/LeitnerProgress.tsx","./src/components/StudyMode.tsx","./src/lib/storage.ts","./src/lib/supabase.ts","./src/test/App.test.tsx","./src/test/setup.ts"],"version":"5.9.3"}

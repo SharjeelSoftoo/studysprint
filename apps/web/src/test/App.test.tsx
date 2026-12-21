@@ -116,4 +116,29 @@ describe('StudySprint Application', () => {
     expect(await screen.findByTestId('box-1-count')).toHaveTextContent('1');
     expect(screen.getByTestId('box-2-count')).toHaveTextContent('1');
   });
+
+  it('blocks saving a card with an empty front and shows a validation error', async () => {
+    const user = userEvent.setup();
+    const repo = new LocalStorageRepository();
+    await repo.createDeck({ title: 'Biology' });
+
+    render(<App repository={repo} />);
+    await user.click(await screen.findByText('Biology'));
+    await user.click(screen.getByRole('button', { name: /add card/i }));
+
+    const modal = screen.getByRole('dialog');
+    await user.type(within(modal).getByLabelText(/answer/i), 'Mitochondria');
+    await user.click(within(modal).getByRole('button', { name: /^add card$/i }));
+
+    expect(within(modal).getByRole('alert')).toHaveTextContent(/question \(front\) is required/i);
+    expect(await repo.listCards((await repo.listDecks())[0].id)).toHaveLength(0);
+  });
+
+  it('rejects an over-length answer at the storage layer', async () => {
+    const repo = new LocalStorageRepository();
+    const deck = await repo.createDeck({ title: 'Limits' });
+    await expect(
+      repo.createCard({ deckId: deck.id, question: 'Q', answer: 'x'.repeat(501) })
+    ).rejects.toThrow(/500 characters or fewer/);
+  });
 });

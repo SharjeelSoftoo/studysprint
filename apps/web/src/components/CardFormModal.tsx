@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
+import { validateCardInput } from '@studysprint/core';
 
 interface CardFormModalProps {
   initialQuestion?: string;
@@ -25,8 +26,9 @@ export function CardFormModal({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!question.trim() || !answer.trim()) {
-      setError('Both question and answer are required.');
+    const check = validateCardInput(question, answer);
+    if (!check.ok) {
+      setError(check.error);
       return;
     }
     setError('');
