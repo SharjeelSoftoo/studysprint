@@ -7,6 +7,9 @@ node_modules/
 dist/
 build/
 coverage/
+.next/
+.vercel/
+*.tsbuildinfo
 
 # Environment variables (NEVER commit secrets)
 .env
