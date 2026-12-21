@@ -7,7 +7,7 @@
    I cut user authentication (OAuth/login), AI card generation, and due-date scheduling intervals from the MVP so the 2-hour build stayed focused on core Deck CRUD, Flashcard CRUD, Study Mode, and verified Leitner box (1–5) transitions.
 
 3. **Name one bug or mistake that a test or git diff caught (or would have caught).**  
-   Running `npm run lint` (`tsc --noEmit`) caught missing `vite/client` type definitions (`ImportMeta.env`) in `apps/web/src/lib/supabase.ts`, which I fixed by adding `apps/web/src/vite-env.d.ts`. Additionally, our component test caught an ambiguous "Add Card" button selector when the modal was open, leading to stricter `within(dialog)` scoping.
+   The card form only checked that the question and answer were non-empty. Writing the "over-length back" test first showed a 600-character answer was accepted by the UI and the localStorage repository, and would only have failed later as a raw Postgres CHECK error in production. I moved the rules into `validateCardInput` in `packages/core` and used it in both the form and the storage layer. Earlier, `npm run lint` (`tsc --noEmit`) also caught missing `vite/client` types for `import.meta.env`, fixed with `apps/web/src/vite-env.d.ts`.
 
 4. **What's the difference between your `CLAUDE.md` rules and a skill like `tdd`?**  
    Project rules (like `CLAUDE.md`) define persistent project-specific constraints—tech stack, commands, and workflow rules for this repository—whereas a skill like `tdd` is a reusable, step-by-step engineering recipe (write failing test first, implement minimal code, refactor) that applies across any project.

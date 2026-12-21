@@ -1,5 +1,7 @@
 # StudySprint
 
+**Live:** https://study-sprint-steel.vercel.app/
+
 A spaced-repetition flashcard application built with a **TypeScript monorepo** (npm workspaces), **React + Vite + Tailwind CSS**, **Supabase (PostgreSQL)**, and **Vitest + React Testing Library**.
 
 ## Monorepo Structure
@@ -13,7 +15,8 @@ A spaced-repetition flashcard application built with a **TypeScript monorepo** (
 ├── supabase/
 │   └── migrations/
 │       └── 001_initial_schema.sql
-├── tickets/                  # Development tickets derived from PRD.md
+├── tickets/                  # 6 vertical-slice tickets derived from PRD.md
+├── CLAUDE.md                 # Project rules for Claude Code
 ├── PRD.md                    # Product Requirements Document
 ├── REFLECTION.md             # Engineering reflection answers
 └── vercel.json               # Vercel monorepo deployment config
@@ -31,7 +34,7 @@ Without Supabase environment variables, the app runs in **Local Mode** using bro
 ## Connecting Supabase
 
 1. Create a free Supabase project.
-2. Run [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql) in the Supabase SQL Editor.
+2. Run [`001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql) then [`002_length_checks.sql`](supabase/migrations/002_length_checks.sql) in the Supabase SQL Editor.
 3. Copy `.env.example` to `apps/web/.env.local` and set:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
@@ -41,7 +44,7 @@ Without Supabase environment variables, the app runs in **Local Mode** using bro
 ## Testing & Build
 
 ```bash
-npm test      # Runs Vitest across @studysprint/core and @studysprint/web
+npm test      # 17 Vitest tests: Leitner moves, study order, validation, UI flows
 npm run lint  # Runs TypeScript typechecking across workspaces
 npm run build # Builds @studysprint/core and @studysprint/web
 ```
